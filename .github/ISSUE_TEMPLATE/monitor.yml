@@ -1,0 +1,36 @@
+name: Dell monitor compatibility
+description: Describe the layouts and USB behavior of a Dell monitor
+title: "[Monitor] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Record normal behavior using your monitor's menus. Skip any test that would interrupt work. Omit serial numbers, service tags, network addresses, private names, configuration files and desktop images.
+  - type: input
+    id: model
+    attributes:
+      label: Monitor model
+      placeholder: U4323QE
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version, if shown in Display Info
+  - type: input
+    id: os
+    attributes:
+      label: Operating systems and versions
+      description: Include the desktop environment for Linux if known.
+  - type: textarea
+    id: wiring
+    attributes:
+      label: Video inputs and USB upstream ports
+      description: Use labels like PC A and PC B. Skip unknown assignments.
+  - type: textarea
+    id: layout
+    attributes:
+      label: What layout did you try, and what happened?
+      description: Include which sources were visible before and after, where the keyboard and mouse worked, and any manual corrections. Mention whether you used the monitor menu, DeskDeck preview or a configured controller.
+    validations:
+      required: true
