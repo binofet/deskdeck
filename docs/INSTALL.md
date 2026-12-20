@@ -1,119 +1,85 @@
-# Per-user tray preview installation
+# Install and remove the preview tray
 
-These scripts prepare an explicitly launched, per-user tray preview. They do not
-start the app, add login items, install OS packages or services, change monitor or
-Deskflow settings, or enable profile Apply. Native icon/menu acceptance on each
-host remains a separate test. Startup opens no browser and requests no GUI focus.
-Choosing **Open DeskDeck** or a **Preview** menu item intentionally opens the local
-browser. Quit stops this instance's loopback preview server.
+If you only need the [browser preview](../README.md#try-it-without-installing-anything), skip installation. The tray adds a monitor icon and a menu for opening previews. It starts a private local web server on an available port. The public preview installer leaves sign-in items, system services, Deskflow, monitor settings and firmware alone.
 
-Use an independently reviewed checkout at **`~/dev/deskdeck`** and Python 3.12 or
-newer with `venv` and `ensurepip`. Run as the normal logged-in desktop user, never
-with sudo or an elevated PowerShell. Installation downloads only pinned wheels
-from the official PyPI index into a dedicated venv; no source build hooks or
-unconstrained dependency resolution run. Python itself is a prerequisite.
+## Before starting
+
+1. Use a regular signed-in desktop account with Git and Python 3.12 or newer. Use an interpreter with `venv` and `ensurepip`. The scripts download pinned wheels for the current user. No administrator rights are needed.
+2. Follow the [clone steps](../README.md#try-it-without-installing-anything) once. Keep the checkout at `~/dev/deskdeck` in an ordinary directory without symlinks or junctions. Keep it until you uninstall.
+3. Stop any terminal preview with Ctrl+C. Choose your OS below. Install **once**. Use the separate launch command each time you want the icon.
 
 ## macOS
 
-From the reviewed checkout, with the existing interpreter selected explicitly:
+In Terminal, check that `python3 --version` is at least 3.12. If needed, set `DESKDECK_PYTHON` to your interpreter's full path for both install and uninstall.
 
 ```sh
-DESKDECK_PYTHON=/opt/homebrew/bin/python3.12 sh ~/dev/deskdeck/scripts/install.sh
+cd "$HOME/dev/deskdeck"
+sh scripts/install.sh
 ```
 
-Launch separately in the logged-in desktop session:
+To start the tray, run this command and leave the terminal open.
 
 ```sh
 "$HOME/Library/Application Support/DeskDeck/venv/bin/python3" -I "$HOME/Library/Application Support/DeskDeck/launch.py"
 ```
 
-The menu bar icon should appear without switching apps or opening a browser.
-Use its menu to inspect the preview. No Accessibility or Input Monitoring grant
-is requested by this preview. The command stays running until Quit; this first
-version adds no launcher shortcut or automatic startup.
+Look for the monitor icon in the menu bar. Preview needs no Accessibility or Input Monitoring grant.
 
 ## Linux
 
-A menu-capable GTK AppIndicator/Ayatana backend and visible indicator support in
-the desktop session are prerequisites. `gi`/GTK alone and pip's `pystray`/Pillow
-are insufficient. GNOME may additionally require a separately approved desktop
-extension. No package/extension is installed automatically and a visible tray
-icon is not promised until the host's backend is qualified.
-
-When existing distro Python has those bindings, explicitly expose them:
+Use the distribution's Python 3.12+ with PyGObject, GTK and a compatible AppIndicator or Ayatana indicator. GNOME may require a tray extension. A menu-less Xorg backend cannot show the profile menu. The following opt-in makes the distribution's GTK bindings visible inside the dedicated Python environment. It installs no system packages.
 
 ```sh
-DESKDECK_PYTHON=/usr/bin/python3 sh ~/dev/deskdeck/scripts/install.sh --system-gtk
+cd "$HOME/dev/deskdeck"
+/usr/bin/python3 --version
+DESKDECK_PYTHON=/usr/bin/python3 sh scripts/install.sh --system-gtk
+```
+
+Start from a terminal in your desktop session. Leave it open and look in the indicator area.
+
+```sh
 "$HOME/.local/share/deskdeck/venv/bin/python3" -I "$HOME/.local/share/deskdeck/launch.py"
 ```
 
-`--system-gtk` opts into existing system site packages; the pinned application
-dependencies are still installed into the venv. Missing/headless/menu-less
-backends return a clear unavailable-backend error; no fallback installs occur.
-The current host's exact admin prerequisite must be qualified separately.
-
 ## Windows
 
-Use a normal PowerShell with an existing Python 3.12+ and the reviewed checkout
-at `$HOME\dev\deskdeck`. `-Python` accepts its already verified absolute
-executable path; omitting it uses an existing `py -3` launcher. No new system
-Python installation is required. Do not bypass an execution policy; if
-it blocks a reviewed script, stop for the owner's normal policy decision.
+Use a regular PowerShell window.
 
 ```powershell
-& "$HOME\dev\deskdeck\scripts\install.ps1"
-# With an existing private Python instead of py:
-# & "$HOME\dev\deskdeck\scripts\install.ps1" -Python 'C:\verified\python.exe'
+Set-Location "$HOME\dev\deskdeck"
+py -3 --version
+.\scripts\install.ps1
+```
+
+To launch without a separate console, run the following.
+
+```powershell
 & "$HOME\AppData\Local\DeskDeck\venv\Scripts\pythonw.exe" -I "$HOME\AppData\Local\DeskDeck\launch.py"
 ```
 
-The wrapper obtains the current user's native SID and refuses elevation or
-reparse ancestors. The installer restricts only the fresh dedicated prefix to
-that user and SYSTEM, using the native system `icacls` executable. Installation
-does not launch a program or change any other folder's permissions. Check the
-notification area's overflow if the icon is hidden. Windows ACL/launcher behavior
-has source review and fake-test coverage only until a native host test is recorded.
+Check hidden notification icons on the taskbar. If `py` is missing, supply `-Python 'C:\path\to\python.exe'` to install and uninstall with the absolute path to your existing interpreter. Follow the normal PowerShell execution policy. The installer checks ownership and restricts the new installation directory to you and SYSTEM.
 
-## Ownership, setup and removal
+## Verify and quit
 
-Prefixes are `~/Library/Application Support/DeskDeck` on macOS,
-`~/.local/share/deskdeck` on Linux, and `~/AppData/Local/DeskDeck` on Windows.
-An existing prefix is never overwritten. An optional reviewed `--setup /absolute/desk.json`
-(PowerShell `-Setup`) is validated and copied privately into `config/desk.json`;
-the default remains an unqualified preview. Do not put credentials into setup.
-The source checkout is never installed under AppData or deleted by uninstall.
+Choose **Open DeskDeck**. The preview should open in a browser. Choose a **Preview** profile and check the diagram. **Quit DeskDeck** stops this tray and its preview server. Starting the icon should never change monitor inputs or move the pointer.
 
-The private `.deskdeck-install.json` inventories exact files, hashes and
-directories; install output contains an explicit launch command, never an HTTP
-token. An ordinary package-install failure leaves an `incomplete` manifest so
-the exact owned files can be removed. Unexpected links/unsafe entries stop the
-operation; an unverifiable partial prefix is retained for inspection, never
-recursively deleted. Pin versions are recorded in the manifest and source.
+## Uninstall
 
-Quit the tray first. Use the original external Python, not the installed venv:
+Quit the tray first. Use the same external Python you used for installation. Choose one command for your OS.
 
-```sh
-DESKDECK_PYTHON=/opt/homebrew/bin/python3.12 sh ~/dev/deskdeck/scripts/uninstall.sh
-# Linux: use DESKDECK_PYTHON=/usr/bin/python3 instead.
-```
+| Platform | Command |
+| --- | --- |
+| macOS | `sh "$HOME/dev/deskdeck/scripts/uninstall.sh"` |
+| Linux | `DESKDECK_PYTHON=/usr/bin/python3 sh "$HOME/dev/deskdeck/scripts/uninstall.sh"` |
+| Windows PowerShell | `& "$HOME\dev\deskdeck\scripts\uninstall.ps1"` |
 
-```powershell
-& "$HOME\dev\deskdeck\scripts\uninstall.ps1"
-# Or supply the same external -Python 'C:\verified\python.exe'.
-```
+Removal checks the inventory before deleting managed files. The checkout remains. If you installed with an optional `--setup` file (`-Setup` on Windows), keep the copy under `config/desk.json`. Move that retained configuration somewhere safe before reinstalling into the same location.
 
-Uninstall preflights the entire prefix before removing any file. Modified program
-files, unknown/missing entries, links and ownership changes cause refusal. User
-setup is retained even if unchanged, so a prefix containing it remains. All other
-unchanged, explicitly inventoried files and empty owned directories are removed;
-there is no broad recursive cleanup. Reinstallation requires the owner to move
-any retained configuration out of the way deliberately.
+## Troubleshooting
 
-Source-only verification: `python3 -B -m unittest tests.test_installer tests.test_tray`.
-These tests use fake subprocesses/backends and temporary files; passing them does
-not mean installation, native tray visibility or any live profile is qualified.
+- **Existing installation** — The installer refuses to overwrite a directory. Quit and uninstall the earlier copy before reinstalling.
+- **Missing dependencies** — Check the installation directory's `install.log` for Python or wheel errors. If a failed install recorded an incomplete inventory, use the matching uninstall script.
+- **Changed files** — Removal stops if a managed file changed or the folder contains unrecognized entries. Inspect the differences first. Avoid recursive deletion.
+- **Missing icon** — Check the desktop prerequisites and run the launch command in a terminal. On Windows, replace `pythonw.exe` with `python.exe` to see diagnostics.
 
-Pinned dependency metadata: [pystray 0.19.5](https://pypi.org/project/pystray/0.19.5/),
-[Pillow 13.0.0](https://pypi.org/project/pillow/13.0.0/),
-[PyObjC Quartz 12.2.2](https://pypi.org/pypi/pyobjc-framework-Quartz/12.2.2/json),
-[python-xlib 0.33](https://pypi.org/project/python-xlib/0.33/).
+See the [installer source](../deskdeck/installer.py) for the exact [pystray](https://pypi.org/project/pystray/0.19.5/), [Pillow](https://pypi.org/project/pillow/13.0.0/) and platform wheel versions. Run `python3 -B -m unittest discover -s tests -v` from the checkout for automated checks. Verifying a visible icon and menus takes a real desktop session.

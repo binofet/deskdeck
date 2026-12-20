@@ -1,14 +1,10 @@
 # Hardware support and qualification
 
-DeskDeck v0.1 is a local profile preview and an adapter foundation. Live
-qualification of a Dell U5226KW is in progress; integrated switching is unaccepted.
-A saved desired state is useful because a monitor may forget its PBP layout when
-PBP is disabled and enabled, but storing that state alone does not prove that it
-can be restored. No monitor utility is installed or discovered automatically.
+Start with the [current monitor matrix](COMPATIBILITY.md). The only hardware tested to date is a U5226KW. The default preview does not operate the monitor. The observations below describe earlier tests with a separately configured helper. They do not extend support to any other models.
 
-## Direct-control qualification
+## Historical direct-control observations
 
-The active qualification uses an independently reviewed, constrained DDC/CI
+The original qualification used an independently reviewed, constrained DDC/CI
 helper, with stable monitor identity checks and strict reply validation. It does
 not install or run Dell software. The helper is separate from the public preview;
 the panel's Apply action remains disabled.
@@ -30,7 +26,7 @@ Observed on 26 October 2026:
 E7's current-value word alone did not distinguish the observed USB owners. A
 static protocol candidate is not a qualified write: exact-device capability
 evidence, complete reply decoding, and physical input confirmation are still
-required. No firmware patch or USB-control write has been performed.
+required. These early checks did not include firmware patches or USB-control writes.
 
 The DDPM documentation and adapter below are historical reference research,
 not the active installation or live-control path.
